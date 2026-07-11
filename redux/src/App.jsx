@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import heroImg from './assets/hero.png'
 import ProductCard from './Feature/ProductCard'
+import { removeCartItem } from './slices/CartSlice'
 import './App.css'
 
 function App() {
+  const dispatch = useDispatch()
   const cartItems = useSelector((state) => state.cart.items)
 
   const products = [
@@ -92,7 +94,15 @@ function App() {
                     <strong>{item.name}</strong>
                     <p>{item.quantity} added</p>
                   </div>
-                  <span>${item.price * item.quantity}</span>
+                  <div className="cart-row-actions">
+                    <span>${item.price * item.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => dispatch(removeCartItem(item.id))}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

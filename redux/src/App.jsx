@@ -1,121 +1,110 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useMemo } from 'react'
+import { useSelector } from 'react-redux'
 import heroImg from './assets/hero.png'
+import ProductCard from './Feature/ProductCard'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const cartItems = useSelector((state) => state.cart.items)
+
+  const products = [
+    {
+      id: 1,
+      name: 'Classic T-Shirt',
+      description: 'Soft cotton tee for everyday use.',
+      price: 18,
+      image: heroImg,
+    },
+    {
+      id: 2,
+      name: 'Sneakers',
+      description: 'Simple sneakers with a clean look.',
+      price: 42,
+      image: heroImg,
+    },
+    {
+      id: 3,
+      name: 'Backpack',
+      description: 'Small bag for quick daily carry.',
+      price: 29,
+      image: heroImg,
+    },
+  ]
+
+  const cartSummary = useMemo(() => {
+    return cartItems.reduce((summary, item) => {
+      const current = summary[item.id] || { ...item, quantity: 0 }
+      summary[item.id] = {
+        ...current,
+        quantity: current.quantity + 1,
+      }
+      return summary
+    }, {})
+  }, [cartItems])
+
+  const cartList = Object.values(cartSummary)
+  const totalItems = cartItems.length
+  const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0)
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <main className="app-shell">
+      <header className="hero-banner">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          <p className="eyebrow">Redux Toolkit practice</p>
+          <h1>Mini store</h1>
+          <p className="lead">
+            Browse a few items, add them to the cart, and see Redux update the
+            summary.
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="cart-pill">
+          <span>Items in cart</span>
+          <strong>{totalItems}</strong>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <section className="layout">
+        <div className="products-panel">
+          <div className="section-head">
+            <h2>Products</h2>
+            <p>Simple cards with one action.</p>
+          </div>
+          <div className="product-grid">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+
+        <aside className="cart-panel">
+          <div className="section-head">
+            <h2>Cart</h2>
+            <p>Basic item summary.</p>
+          </div>
+
+          {cartList.length === 0 ? (
+            <div className="empty-state">Your cart is empty.</div>
+          ) : (
+            <div className="cart-list">
+              {cartList.map((item) => (
+                <div className="cart-row" key={item.id}>
+                  <div>
+                    <strong>{item.name}</strong>
+                    <p>{item.quantity} added</p>
+                  </div>
+                  <span>${item.price * item.quantity}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="cart-total">
+            <span>Total</span>
+            <strong>${totalPrice}</strong>
+          </div>
+        </aside>
+      </section>
+    </main>
   )
 }
 
